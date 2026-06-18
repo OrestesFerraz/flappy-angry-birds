@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Flappy Bird Clone</title>
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background-image: url("cenario.png");
+      background-size: auto 100%; /* Ajusta a altura e repete a largura */
+      background-position: 0px center;
+      background-repeat: repeat-x; /* Faz o fundo ser infinito para os lados */
+    }
+    
+    #bixo {
+      width: 75px;
+      position: absolute;
+      left: 50%; /* Fixado no centro horizontal */
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+<body>
+  <img id="bixo" src="fly.png">
+</body>
+<script>
+    const bixo = document.getElementById('bixo');
+    
+    // Controle do movimento automático do cenário
+    let fundoX = 0;
+    const velocidadeVoo = 3; // Velocidade com que o mundo passa pelo bixo
+
+    const sprite = {
+      y: window.innerHeight / 2, // Começa no meio da tela
+      altura: 50,
+      velocidadeY: 0,
+      gravidade: 0.4,       // Força puxando para baixo constantemente
+      forcaPulo: -8         // Força do impulso para cima
+    };
+    
+    function loop() {
+      // 1. GRAVIDADE CONSTANTE
+      sprite.velocidadeY += sprite.gravidade;
+      sprite.y += sprite.velocidadeY;
+
+      // Limites da tela (Chão e Teto)
+      const limiteChao = window.innerHeight - sprite.altura;
+      
+      if (sprite.y >= limiteChao) {
+        sprite.y = limiteChao;
+        sprite.velocidadeY = 0; // Bateu no chão
+      }
+      if (sprite.y <= 0) {
+        sprite.y = 0;
+        sprite.velocidadeY = 0; // Bateu no teto
+      }
+
+      // Atualiza a posição vertical do bixo
+      bixo.style.top = sprite.y + 'px';
+
+      // 2. MOVIMENTO AUTOMÁTICO DO CENÁRIO (Ilusão de voar para a direita)
+      fundoX -= velocidadeVoo;
+      document.body.style.backgroundPosition = `${fundoX}px center`;
+
+      // 3. INCLINAÇÃO DO BIXO (Efeito visual do Flappy Bird)
+      // Se estiver caindo, bica para baixo. Se estiver subindo, bica para cima.
+      let rotacao = sprite.velocidadeY * 4; 
+      if (rotacao > 70) rotacao = 70;   // Limita a rotação máxima de queda
+      if (rotacao < -30) irotacao = -30; // Limita a rotação máxima de subida
+      
+      bixo.style.transform = `translate(-50%, -50%) rotate(${rotacao}deg)`;
+
+      requestAnimationFrame(loop);
+    } 
+
+    // Inicializa o jogo
+    loop();
+   
+    // --- MECÂNICA DE PULO (BATER AS ASAS) ---
+    function baterAsas() {
+      // No Flappy Bird, você pode pular a qualquer momento no ar!
+      sprite.velocidadeY = sprite.forcaPulo; 
+      bixo.src = "jump.png";
+      
+      // Reseta a imagem de voo após um curto período
+      setTimeout(() => {
+        bixo.src = "fly.png";
+      }, 300);
+    }
+
+    // Controles: funciona com Toque na tela (Celular), Barra de Espaço ou Seta para Cima (PC)
+    document.addEventListener("touchstart", baterAsas);
+    
+    document.addEventListener("keydown", (event) => {
+      if (event.key === " " || event.key === "ArrowUp") {
+        baterAsas();
+      }
+    });
+</script>
+</html>
